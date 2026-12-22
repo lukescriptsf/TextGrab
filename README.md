@@ -32,8 +32,8 @@ Voraussetzung: [.NET 8 SDK](https://dotnet.microsoft.com/download) unter Windows
 
 ```powershell
 dotnet run --project src/TextGrab
-# Release-Build (einzelne EXE, benötigt .NET 8 Desktop Runtime):
-dotnet publish src/TextGrab -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
+# Release-Build (einzelne EXE, bringt .NET mit – keine Installation nötig):
+dotnet publish src/TextGrab -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o publish
 ```
 Die GitHub-Action `.github/workflows/build.yml` baut die EXE automatisch.
 
