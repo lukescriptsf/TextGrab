@@ -27,8 +27,8 @@ public sealed class MainForm : ThemedForm
     {
         Text = "Bereit", Dock = DockStyle.Bottom, Height = 30, Tag = "muted", TextAlign = ContentAlignment.MiddleLeft
     };
-    private readonly CheckBox _single = new() { Text = "Als eine Zeile", AutoSize = true, Margin = new Padding(8, 9, 0, 0) };
-    private readonly CheckBox _append = new() { Text = "Anhängen", AutoSize = true, Margin = new Padding(8, 9, 0, 0) };
+    private readonly CheckBox _single = new() { Text = "Als eine Zeile", AutoSize = true, Margin = new Padding(0, 2, 16, 2) };
+    private readonly CheckBox _append = new() { Text = "Anhängen", AutoSize = true, Margin = new Padding(0, 2, 0, 2) };
 
     private Bitmap? _image;
     private PdfFile? _pdf;
@@ -82,9 +82,21 @@ public sealed class MainForm : ThemedForm
         };
         clear.Click += (_, _) => _text.Clear();
 
-        var options = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, WrapContents = false, Padding = new Padding(0, 8, 0, 0) };
+        var options = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = true, Padding = new Padding(0, 10, 0, 4)
+        };
         options.Controls.AddRange(new Control[] { _single, _append });
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 56, WrapContents = false, Padding = new Padding(0, 12, 0, 0) };
+
+        copyAll.Margin = new Padding(0, 0, 10, 6);
+        copySel.Margin = new Padding(0, 0, 10, 6);
+        clear.Margin = new Padding(0, 0, 0, 6);
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = true, Padding = new Padding(0, 6, 0, 2)
+        };
         buttons.Controls.AddRange(new Control[] { copyAll, copySel, clear });
 
         var textCard = new CardPanel { Dock = DockStyle.Fill, Input = true, Padding = new Padding(16, 14, 12, 14) };
@@ -111,9 +123,9 @@ public sealed class MainForm : ThemedForm
         split.Panel2.Controls.Add(right);
         Load += (_, _) =>
         {
-            split.Panel2MinSize = 420;
+            split.Panel2MinSize = 460;
             split.Panel1MinSize = 300;
-            split.SplitterDistance = Math.Max(300, split.Width - 520);
+            split.SplitterDistance = Math.Max(300, split.Width - 540);
         };
 
         Controls.Add(split);

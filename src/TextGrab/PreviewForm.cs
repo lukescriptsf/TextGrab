@@ -10,8 +10,8 @@ public sealed class PreviewForm : ThemedForm
         Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, AcceptsReturn = true,
         Font = new Font("Consolas", 11f), HideSelection = false, BorderStyle = BorderStyle.None
     };
-    private readonly CheckBox _single = new() { Text = "Als eine Zeile", AutoSize = true, Margin = new Padding(8, 9, 0, 0) };
-    private readonly Label _status = new() { AutoSize = true, Margin = new Padding(12, 11, 0, 0), Tag = "accent" };
+    private readonly CheckBox _single = new() { Text = "Als eine Zeile", AutoSize = true, Margin = new Padding(4, 9, 8, 6) };
+    private readonly Label _status = new() { AutoSize = true, Margin = new Padding(8, 11, 0, 6), Tag = "accent" };
 
     public PreviewForm(Bitmap image, string text)
     {
@@ -51,7 +51,14 @@ public sealed class PreviewForm : ThemedForm
         _single.CheckedChanged += (_, _) =>
             _box.Text = _single.Checked ? OcrService.ToSingleLine(_original) : _original;
 
-        var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 62, Padding = new Padding(0, 16, 0, 0), WrapContents = false };
+        copyAll.Margin = new Padding(0, 0, 10, 6);
+        copySel.Margin = new Padding(0, 0, 10, 6);
+        close.Margin = new Padding(0, 0, 10, 6);
+        var bar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Padding = new Padding(0, 12, 0, 2), WrapContents = true
+        };
         bar.Controls.AddRange(new Control[] { copyAll, copySel, close, _single, _status });
 
         Controls.Add(textCard);
