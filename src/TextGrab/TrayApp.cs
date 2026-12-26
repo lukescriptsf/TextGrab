@@ -14,6 +14,7 @@ public sealed class TrayApp : ApplicationContext
 
     public TrayApp()
     {
+        Theme.Set(_settings.Appearance);
         _tray = new NotifyIcon
         {
             Icon = CreateIcon(),
@@ -45,7 +46,28 @@ public sealed class TrayApp : ApplicationContext
         m.Items.Add(new ToolStripSeparator());
         m.Items.Add("Hauptfenster (Bilder/PDFs) …", null, (_, _) => OpenMain());
         m.Items.Add("Einstellungen …", null, (_, _) => OpenSettings());
+
+        var design = new ToolStripMenuItem("Design");
+        foreach (var (mode, label) in new[] { (ThemeMode.System, "System"), (ThemeMode.Light, "Hell"), (ThemeMode.Dark, "Dunkel") })
+        {
+            var md = mode;
+            var item = new ToolStripMenuItem(label) { Tag = md };
+            item.Click += (_, _) =>
+            {
+                _settings.Appearance = md;
+                try { _settings.Save(); } catch { }
+                Theme.Set(md);
+            };
+            design.DropDownItems.Add(item);
+        }
+        design.DropDownOpening += (_, _) =>
+        {
+            foreach (ToolStripMenuItem it in design.DropDownItems) it.Checked = (ThemeMode)it.Tag! == Theme.Mode;
+        };
+        m.Items.Add(design);
         m.Items.Add("Beenden", null, (_, _) => ExitThread());
+        Theme.StyleMenu(m);
+        Theme.Changed += () => Theme.StyleMenu(m);
         return m;
     }
 
@@ -71,7 +93,7 @@ public sealed class TrayApp : ApplicationContext
         _settingsForm = new SettingsForm(_settings);
         _settingsForm.FormClosed += (_, _) =>
         {
-            if (_settingsForm.DialogResult == DialogResult.OK) { _settings = AppSettings.Load(); RegisterHotkeys(); }
+            if (_settingsForm.DialogResult == DialogResult.OK) { _settings = AppSettings.Load(); RegisterHotkeys(); Theme.Set(_settings.Appearance); }
             _settingsForm = null;
         };
         _settingsForm.Show();
@@ -159,7 +181,7 @@ public sealed class TrayApp : ApplicationContext
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
-            using var bg = new SolidBrush(Color.FromArgb(0, 120, 215));
+            using var bg = new SolidBrush(Color.FromArgb(66, 99, 235));
             using var path = new GraphicsPath();
             path.AddArc(0, 0, 10, 10, 180, 90); path.AddArc(21, 0, 10, 10, 270, 90);
             path.AddArc(21, 21, 10, 10, 0, 90); path.AddArc(0, 21, 10, 10, 90, 90);

@@ -3,31 +3,32 @@ using System.Drawing.Imaging;
 namespace TextGrab;
 
 /// <summary>Hauptfenster: Bild/PDF öffnen (auch per Drag &amp; Drop), Bereich markieren, Text erkennen und kopieren.</summary>
-public sealed class MainForm : Form
+public sealed class MainForm : ThemedForm
 {
     private readonly Func<string> _lang;
     private readonly PictureBox _pic = new()
     {
-        Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom,
-        BackColor = Color.FromArgb(45, 45, 45), Cursor = Cursors.Cross
+        Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, Cursor = Cursors.Cross
     };
     private readonly TextBox _text = new()
     {
         Multiline = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, AcceptsReturn = true,
-        Font = new Font("Consolas", 11f), HideSelection = false
+        Font = new Font("Consolas", 11f), HideSelection = false, BorderStyle = BorderStyle.None
     };
     private readonly Label _hint = new()
     {
         Text = "Bild oder PDF hierher ziehen\noder oben „Öffnen“ wählen",
-        ForeColor = Color.Gainsboro, BackColor = Color.Transparent, AutoSize = true,
-        Font = new Font("Segoe UI", 13f)
+        AutoSize = true, Tag = "muted", Font = new Font("Segoe UI", 13f)
     };
-    private readonly ToolStripLabel _pageLabel = new("");
-    private readonly ToolStripButton _prev = new("◀") { Enabled = false };
-    private readonly ToolStripButton _next = new("▶") { Enabled = false };
-    private readonly ToolStripStatusLabel _status = new("Bereit");
-    private readonly CheckBox _single = new() { Text = "Als eine Zeile", AutoSize = true };
-    private readonly CheckBox _append = new() { Text = "Ergebnisse anhängen", AutoSize = true };
+    private readonly Label _pageLabel = new() { AutoSize = true, Tag = "muted", Margin = new Padding(4, 11, 14, 0) };
+    private readonly RoundedButton _prev = new() { Text = "◀", Enabled = false, MinimumSize = new Size(40, 38) };
+    private readonly RoundedButton _next = new() { Text = "▶", Enabled = false, MinimumSize = new Size(40, 38) };
+    private readonly Label _status = new()
+    {
+        Text = "Bereit", Dock = DockStyle.Bottom, Height = 30, Tag = "muted", TextAlign = ContentAlignment.MiddleLeft
+    };
+    private readonly CheckBox _single = new() { Text = "Als eine Zeile", AutoSize = true, Margin = new Padding(8, 9, 0, 0) };
+    private readonly CheckBox _append = new() { Text = "Anhängen", AutoSize = true, Margin = new Padding(8, 9, 0, 0) };
 
     private Bitmap? _image;
     private PdfFile? _pdf;
@@ -40,34 +41,39 @@ public sealed class MainForm : Form
     {
         _lang = languageProvider;
         Text = "TextGrab";
-        Size = new Size(1100, 700);
+        Size = new Size(1180, 740);
+        MinimumSize = new Size(900, 560);
         StartPosition = FormStartPosition.CenterScreen;
-        Font = new Font("Segoe UI", 9.5f);
+        Padding = new Padding(18, 14, 18, 8);
         AllowDrop = true;
 
-        // Werkzeugleiste
-        var tools = new ToolStrip { GripStyle = ToolStripGripStyle.Hidden };
-        var open = new ToolStripButton("📂 Öffnen …");
-        var paste = new ToolStripButton("📋 Aus Zwischenablage");
-        var whole = new ToolStripButton("🔍 Ganzes Bild erkennen");
+        // Kopfzeile: Titel + Aktionen
+        var title = new Label
+        {
+            Text = "TextGrab", AutoSize = true, Dock = DockStyle.Left, Tag = "accent",
+            Font = new Font("Segoe UI Semibold", 18f), TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(0, 0, 24, 0)
+        };
+        var open = new RoundedButton { Text = "📂  Öffnen", Primary = true };
+        var paste = new RoundedButton { Text = "📋  Einfügen" };
+        var whole = new RoundedButton { Text = "🔍  Ganzes Bild erkennen" };
         open.Click += (_, _) => OpenDialog();
         paste.Click += (_, _) => PasteImage();
         whole.Click += async (_, _) => await RecognizeAsync(null);
         _prev.Click += async (_, _) => await ShowPageAsync(_page - 1);
         _next.Click += async (_, _) => await ShowPageAsync(_page + 1);
-        tools.Items.AddRange(new ToolStripItem[]
-        {
-            open, paste, new ToolStripSeparator(), whole, new ToolStripSeparator(), _prev, _pageLabel, _next
-        });
+        _prev.Margin = new Padding(14, 0, 6, 0);
+        _next.Margin = new Padding(0);
+        var tools = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 6, 0, 0) };
+        tools.Controls.AddRange(new Control[] { open, paste, whole, _prev, _pageLabel, _next });
+        var header = new Panel { Dock = DockStyle.Top, Height = 58 };
+        header.Controls.Add(tools);
+        header.Controls.Add(title);
 
-        // Statusleiste
-        var statusStrip = new StatusStrip();
-        statusStrip.Items.Add(_status);
-
-        // Rechte Seite: Text + Buttons
-        var copyAll = new Button { Text = "Alles kopieren", AutoSize = true };
-        var copySel = new Button { Text = "Auswahl kopieren", AutoSize = true };
-        var clear = new Button { Text = "Leeren", AutoSize = true };
+        // Rechte Seite: Ergebnis-Karte + Buttons
+        var copyAll = new RoundedButton { Text = "Alles kopieren", Primary = true };
+        var copySel = new RoundedButton { Text = "Auswahl kopieren" };
+        var clear = new RoundedButton { Text = "Leeren" };
         copyAll.Click += (_, _) => CopyText(_text.Text, "Alles kopiert");
         copySel.Click += (_, _) =>
         {
@@ -75,14 +81,21 @@ public sealed class MainForm : Form
             else SetStatus("Erst Text im Ergebnisfeld markieren");
         };
         clear.Click += (_, _) => _text.Clear();
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 72, Padding = new Padding(6) };
-        buttons.Controls.AddRange(new Control[] { copyAll, copySel, clear, _single, _append });
+
+        var options = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 42, WrapContents = false, Padding = new Padding(0, 8, 0, 0) };
+        options.Controls.AddRange(new Control[] { _single, _append });
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 56, WrapContents = false, Padding = new Padding(0, 12, 0, 0) };
+        buttons.Controls.AddRange(new Control[] { copyAll, copySel, clear });
+
+        var textCard = new CardPanel { Dock = DockStyle.Fill, Input = true, Padding = new Padding(16, 14, 12, 14) };
+        textCard.Controls.Add(_text);
 
         var right = new Panel { Dock = DockStyle.Fill };
-        right.Controls.Add(_text);
+        right.Controls.Add(textCard);
+        right.Controls.Add(options);
         right.Controls.Add(buttons);
 
-        // Bildbereich
+        // Linke Seite: Bildkarte
         _pic.Controls.Add(_hint);
         _hint.Location = new Point(30, 30);
         _pic.MouseDown += PicMouseDown;
@@ -90,14 +103,22 @@ public sealed class MainForm : Form
         _pic.MouseUp += PicMouseUp;
         _pic.Paint += PicPaint;
         _pic.Resize += (_, _) => { _sel = Rectangle.Empty; _pic.Invalidate(); };
+        var picCard = new CardPanel { Dock = DockStyle.Fill, Input = true, Padding = new Padding(8) };
+        picCard.Controls.Add(_pic);
 
-        var split = new SplitContainer { Dock = DockStyle.Fill, SplitterDistance = 680 };
-        split.Panel1.Controls.Add(_pic);
+        var split = new SplitContainer { Dock = DockStyle.Fill, SplitterWidth = 16, FixedPanel = FixedPanel.Panel2 };
+        split.Panel1.Controls.Add(picCard);
         split.Panel2.Controls.Add(right);
+        Load += (_, _) =>
+        {
+            split.Panel2MinSize = 420;
+            split.Panel1MinSize = 300;
+            split.SplitterDistance = Math.Max(300, split.Width - 520);
+        };
 
         Controls.Add(split);
-        Controls.Add(tools);
-        Controls.Add(statusStrip);
+        Controls.Add(_status);
+        Controls.Add(header);
 
         DragEnter += (_, e) =>
             e.Effect = e.Data?.GetDataPresent(DataFormats.FileDrop) == true ? DragDropEffects.Copy : DragDropEffects.None;
@@ -184,7 +205,7 @@ public sealed class MainForm : Form
         bool multi = _pdf is { PageCount: > 1 };
         _prev.Enabled = multi && _page > 0;
         _next.Enabled = multi && _pdf != null && _page < _pdf.PageCount - 1;
-        _pageLabel.Text = _pdf == null ? "" : $" Seite {_page + 1} / {_pdf.PageCount} ";
+        _pageLabel.Text = _pdf == null ? "" : $"Seite {_page + 1} / {_pdf.PageCount}";
     }
 
     // ---------- Auswahl ----------
@@ -241,8 +262,8 @@ public sealed class MainForm : Form
     private void PicPaint(object? s, PaintEventArgs e)
     {
         if (_sel.Width <= 0 || _sel.Height <= 0) return;
-        using var fill = new SolidBrush(Color.FromArgb(50, 0, 191, 255));
-        using var pen = new Pen(Color.DeepSkyBlue, 2);
+        using var fill = new SolidBrush(Color.FromArgb(55, Theme.Accent));
+        using var pen = new Pen(Theme.Accent2, 2);
         e.Graphics.FillRectangle(fill, _sel);
         e.Graphics.DrawRectangle(pen, _sel);
     }

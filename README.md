@@ -15,6 +15,7 @@ Schlankes OCR-Tool für Windows 10/11: Text aus Screenshots erkennen und direkt 
 - Mehrere Monitore & High-DPI
 - Autostart mit Windows (optional), OCR-Sprache wählbar
 - Offline, keine Telemetrie
+- Modernes Design mit **Hell-, Dunkel- und System-Modus** (umschaltbar in den Einstellungen und im Tray-Menü)
 
 ## Warum C# / .NET 8?
 Windows bringt eine eigene OCR-Engine mit (`Windows.Media.Ocr`). TextGrab nutzt sie direkt – keine mitgelieferten Modelle, keine Python-/Tesseract-Abhängigkeit. Globale Shortcuts via `RegisterHotKey` (kein Hook, kein Polling). Im Leerlauf bleibt die App praktisch bei 0 % CPU und wenigen MB RAM.
@@ -53,6 +54,10 @@ src/TextGrab/
   ScreenCapture.cs      Screenshot / aktives Fenster
   RegionSelector.cs     Overlay zum Markieren
   OcrService.cs         Windows-OCR-Anbindung
+  DocumentLoader.cs     Bilder und PDFs laden
+  MainForm.cs           Hauptfenster (Bilder/PDFs)
+  PreviewForm.cs        Vorschaufenster für erkannten Text
+  Theme.cs              Farbpaletten (Hell/Dunkel/System) & UI-Komponenten
   Settings.cs           Konfiguration (JSON)
   SettingsForm.cs       Einstellungs-GUI
   HotkeyCaptureDialog.cs Shortcut-Aufnahme

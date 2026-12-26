@@ -1,12 +1,12 @@
 namespace TextGrab;
 
 /// <summary>Kleiner Dialog: Tastenkombination drücken, um sie aufzunehmen.</summary>
-public sealed class HotkeyCaptureDialog : Form
+public sealed class HotkeyCaptureDialog : ThemedForm
 {
-    private readonly Label _label = new() { Dock = DockStyle.Top, Height = 60, TextAlign = ContentAlignment.MiddleCenter,
-        Font = new Font("Segoe UI", 12f), Text = "Drücke jetzt die gewünschte Tastenkombination …" };
-    private readonly Button _ok = new() { Text = "Übernehmen", DialogResult = DialogResult.OK, Enabled = false, Width = 110 };
-    private readonly Button _cancel = new() { Text = "Abbrechen", DialogResult = DialogResult.Cancel, Width = 110 };
+    private readonly Label _label = new() { Dock = DockStyle.Top, Height = 70, TextAlign = ContentAlignment.MiddleCenter, Tag = "accent",
+        Font = new Font("Segoe UI Semibold", 12f), Text = "Drücke jetzt die gewünschte Tastenkombination …" };
+    private readonly RoundedButton _ok = new() { Text = "Übernehmen", Primary = true, DialogResult = DialogResult.OK, Enabled = false };
+    private readonly RoundedButton _cancel = new() { Text = "Abbrechen", DialogResult = DialogResult.Cancel };
     private readonly HotkeyBinding _tmp;
 
     public bool Ctrl => _tmp.Ctrl;
@@ -18,11 +18,14 @@ public sealed class HotkeyCaptureDialog : Form
     {
         _tmp = new HotkeyBinding { Key = Keys.None };
         Text = "Shortcut aufnehmen";
-        ClientSize = new Size(380, 130);
+        ClientSize = new Size(460, 170);
+        Padding = new Padding(16);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = MinimizeBox = false;
-        var panel = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 45, Padding = new Padding(8) };
+        var panel = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, Height = 60, Padding = new Padding(0, 12, 0, 0) };
+        _ok.Margin = new Padding(10, 0, 0, 0);
+        _cancel.Margin = new Padding(10, 0, 0, 0);
         panel.Controls.Add(_cancel);
         panel.Controls.Add(_ok);
         Controls.Add(_label);

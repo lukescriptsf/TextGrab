@@ -56,6 +56,7 @@ public class HotkeyBinding
 public class AppSettings
 {
     public int Version { get; set; }
+    public ThemeMode Appearance { get; set; } = ThemeMode.System;
     public List<HotkeyBinding> Hotkeys { get; set; } = new();
     /// <summary>BCP-47 Sprach-Tag (z. B. "de", "en-US"). Leer = Windows-Profilsprachen.</summary>
     public string OcrLanguage { get; set; } = "";
