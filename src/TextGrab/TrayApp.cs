@@ -9,6 +9,7 @@ public sealed class TrayApp : ApplicationContext
     private readonly HotkeyManager _hotkeys = new();
     private AppSettings _settings = AppSettings.Load();
     private SettingsForm? _settingsForm;
+    private MainForm? _mainForm;
     private bool _busy;
 
     public TrayApp()
@@ -30,7 +31,7 @@ public sealed class TrayApp : ApplicationContext
     private ContextMenuStrip BuildMenu()
     {
         var m = new ContextMenuStrip();
-        foreach (var a in new[] { GrabAction.Region, GrabAction.RegionSingleLine, GrabAction.FullScreen, GrabAction.ActiveWindow })
+        foreach (var a in new[] { GrabAction.Region, GrabAction.RegionPreview, GrabAction.RegionSingleLine, GrabAction.FullScreen, GrabAction.ActiveWindow })
         {
             var action = a;
             m.Items.Add(GrabActionInfo.Names[a], null, (_, _) =>
@@ -42,6 +43,7 @@ public sealed class TrayApp : ApplicationContext
             });
         }
         m.Items.Add(new ToolStripSeparator());
+        m.Items.Add("Hauptfenster (Bilder/PDFs) …", null, (_, _) => OpenMain());
         m.Items.Add("Einstellungen …", null, (_, _) => OpenSettings());
         m.Items.Add("Beenden", null, (_, _) => ExitThread());
         return m;
@@ -52,6 +54,15 @@ public sealed class TrayApp : ApplicationContext
         var failed = _hotkeys.Apply(_settings.Hotkeys);
         if (failed.Count > 0)
             Notify("Shortcut(s) belegt", "Konnten nicht registriert werden:\n" + string.Join("\n", failed), ToolTipIcon.Warning);
+    }
+
+    private void OpenMain()
+    {
+        if (_mainForm is not { IsDisposed: false })
+            _mainForm = new MainForm(() => _settings.OcrLanguage);
+        _mainForm.Show();
+        if (_mainForm.WindowState == FormWindowState.Minimized) _mainForm.WindowState = FormWindowState.Normal;
+        _mainForm.Activate();
     }
 
     private void OpenSettings()
@@ -69,6 +80,7 @@ public sealed class TrayApp : ApplicationContext
     private async Task RunAsync(GrabAction action)
     {
         if (action == GrabAction.OpenSettings) { OpenSettings(); return; }
+        if (action == GrabAction.OpenWindow) { OpenMain(); return; }
         if (_busy) return;
         _busy = true;
         Bitmap? shot = null, crop = null;
@@ -98,6 +110,14 @@ public sealed class TrayApp : ApplicationContext
 
             crop = ScreenCapture.Crop(shot, area);
             string text = await OcrService.RecognizeAsync(crop, _settings.OcrLanguage);
+
+            if (action == GrabAction.RegionPreview)
+            {
+                var pv = new PreviewForm(new Bitmap(crop), text);
+                pv.Show();
+                pv.Activate();
+                return;
+            }
 
             if (action == GrabAction.RegionSingleLine)
                 text = string.Join(" ", text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)

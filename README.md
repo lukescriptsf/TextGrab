@@ -7,6 +7,8 @@ Schlankes OCR-Tool für Windows 10/11: Text aus Screenshots erkennen und direkt 
 - Frei konfigurierbare globale Shortcuts, beliebig viele:
   - **Bereich markieren** → Text kopieren
   - **Bereich markieren** → Text als eine Zeile kopieren
+  - **Bereich mit Vorschau**: markieren → Fenster mit erkanntem Text, dort Text markieren und Auswahl oder alles kopieren
+  - **Hauptfenster**: Bilder und PDFs öffnen (auch per Drag & Drop oder aus der Zwischenablage), Bereich mit der Maus markieren → Text erscheint rechts
   - **Gesamten Bildschirm** (alle Monitore) scannen
   - **Aktives Fenster** scannen
   - Einstellungen öffnen
@@ -21,6 +23,8 @@ Windows bringt eine eigene OCR-Engine mit (`Windows.Media.Ocr`). TextGrab nutzt 
 | Shortcut | Aktion |
 |---|---|
 | Strg+Umschalt+X | Bereich markieren & kopieren |
+| Strg+Umschalt+P | Bereich markieren mit Vorschaufenster |
+| Strg+Umschalt+O | Hauptfenster (Bilder/PDFs) öffnen |
 | Strg+Umschalt+L | Bereich als eine Zeile |
 | Strg+Umschalt+F | Ganzer Bildschirm |
 | Strg+Umschalt+W | Aktives Fenster |

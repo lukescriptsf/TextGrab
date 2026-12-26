@@ -8,6 +8,9 @@ namespace TextGrab;
 /// <summary>Nutzt die in Windows 10/11 eingebaute OCR-Engine (offline, keine Zusatz-Downloads im Programm).</summary>
 public static class OcrService
 {
+    public static string ToSingleLine(string text) =>
+        string.Join(" ", text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()));
+
     public static IEnumerable<string> AvailableLanguages() =>
         OcrEngine.AvailableRecognizerLanguages.Select(l => l.LanguageTag);
 
@@ -40,7 +43,13 @@ public static class OcrService
             scaled = true;
         }
         if (work.Width > max || work.Height > max)
-            throw new InvalidOperationException($"Bereich zu groß (max. {max}px je Seite).");
+        {
+            double f = Math.Min((double)max / work.Width, (double)max / work.Height);
+            var small = new Bitmap(work, Math.Max(1, (int)(work.Width * f)), Math.Max(1, (int)(work.Height * f)));
+            if (scaled) work.Dispose();
+            work = small;
+            scaled = true;
+        }
 
         try
         {

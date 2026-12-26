@@ -9,7 +9,9 @@ public enum GrabAction
     RegionSingleLine,// Bereich markieren -> Text in einer Zeile kopieren
     FullScreen,      // Ganzer Bildschirm -> Text kopieren
     ActiveWindow,    // Aktives Fenster -> Text kopieren
-    OpenSettings     // Einstellungen öffnen
+    OpenSettings,    // Einstellungen öffnen
+    RegionPreview,   // Bereich markieren -> Vorschaufenster mit Text zum Auswählen/Kopieren
+    OpenWindow       // Hauptfenster (Bilder/PDFs öffnen) anzeigen
 }
 
 public static class GrabActionInfo
@@ -21,6 +23,8 @@ public static class GrabActionInfo
         [GrabAction.FullScreen] = "Gesamten Bildschirm scannen & kopieren",
         [GrabAction.ActiveWindow] = "Aktives Fenster scannen & kopieren",
         [GrabAction.OpenSettings] = "Einstellungen öffnen",
+        [GrabAction.RegionPreview] = "Bereich markieren & Vorschau anzeigen",
+        [GrabAction.OpenWindow] = "Hauptfenster öffnen (Bilder/PDFs)",
     };
 }
 
@@ -51,6 +55,7 @@ public class HotkeyBinding
 
 public class AppSettings
 {
+    public int Version { get; set; }
     public List<HotkeyBinding> Hotkeys { get; set; } = new();
     /// <summary>BCP-47 Sprach-Tag (z. B. "de", "en-US"). Leer = Windows-Profilsprachen.</summary>
     public string OcrLanguage { get; set; } = "";
@@ -73,11 +78,22 @@ public class AppSettings
             if (File.Exists(FilePath))
             {
                 var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), Json);
-                if (s != null) return s;
+                if (s != null) { Migrate(s); return s; }
             }
         }
         catch { /* defekte Datei -> Defaults */ }
         return Defaults();
+    }
+
+    private static void Migrate(AppSettings s)
+    {
+        if (s.Version >= 2) return;
+        if (!s.Hotkeys.Any(h => h.Action == GrabAction.RegionPreview))
+            s.Hotkeys.Add(new() { Name = "Bereich mit Vorschau", Action = GrabAction.RegionPreview, Key = Keys.P });
+        if (!s.Hotkeys.Any(h => h.Action == GrabAction.OpenWindow))
+            s.Hotkeys.Add(new() { Name = "Hauptfenster öffnen", Action = GrabAction.OpenWindow, Key = Keys.O });
+        s.Version = 2;
+        try { s.Save(); } catch { }
     }
 
     public void Save()
@@ -88,8 +104,11 @@ public class AppSettings
 
     public static AppSettings Defaults() => new()
     {
+        Version = 2,
         Hotkeys =
         {
+            new() { Name = "Bereich mit Vorschau", Action = GrabAction.RegionPreview, Key = Keys.P },
+            new() { Name = "Hauptfenster öffnen", Action = GrabAction.OpenWindow, Key = Keys.O },
             new() { Name = "Bereich markieren", Action = GrabAction.Region, Key = Keys.X },
             new() { Name = "Bereich (eine Zeile)", Action = GrabAction.RegionSingleLine, Key = Keys.L },
             new() { Name = "Ganzer Bildschirm", Action = GrabAction.FullScreen, Key = Keys.F },
