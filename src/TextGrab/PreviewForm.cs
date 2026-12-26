@@ -34,8 +34,8 @@ public sealed class PreviewForm : ThemedForm
 
         var title = new Label
         {
-            Text = "Vorschau", Dock = DockStyle.Top, Height = 40, Tag = "accent",
-            Font = new Font("Segoe UI Semibold", 16f), TextAlign = ContentAlignment.MiddleLeft
+            Text = "Vorschau", Dock = DockStyle.Top, AutoSize = true, Tag = "accent",
+            Font = new Font("Segoe UI Semibold", 16f), Padding = new Padding(0, 0, 0, 8)
         };
 
         var copyAll = new RoundedButton { Text = "Alles kopieren", Primary = true };

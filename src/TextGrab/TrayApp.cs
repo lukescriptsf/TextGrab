@@ -176,6 +176,7 @@ public sealed class TrayApp : ApplicationContext
 
     private static Icon CreateIcon()
     {
+        if (Theme.LoadAppIcon(32) is { } embedded) return embedded;
         using var bmp = new Bitmap(32, 32);
         using (var g = Graphics.FromImage(bmp))
         {

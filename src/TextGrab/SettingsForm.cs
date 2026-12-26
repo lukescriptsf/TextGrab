@@ -39,8 +39,8 @@ public sealed class SettingsForm : ThemedForm
         // Kopf
         var title = new Label
         {
-            Text = "Einstellungen", Dock = DockStyle.Top, Height = 46, Tag = "accent",
-            Font = new Font("Segoe UI Semibold", 18f), TextAlign = ContentAlignment.MiddleLeft
+            Text = "Einstellungen", Dock = DockStyle.Top, AutoSize = true, Tag = "accent",
+            Font = new Font("Segoe UI Semibold", 18f), Padding = new Padding(0, 0, 0, 10)
         };
 
         // Shortcut-Karte
@@ -74,7 +74,7 @@ public sealed class SettingsForm : ThemedForm
         _notify.Checked = settings.ShowNotification;
         _autostart.Checked = Registry.CurrentUser.OpenSubKey(RunKey)?.GetValue("TextGrab") != null;
 
-        var options = new CardPanel { Dock = DockStyle.Bottom, Height = 132, Padding = new Padding(18) };
+        var options = new CardPanel { Dock = DockStyle.Bottom, Height = 142, Padding = new Padding(18) };
         var langLabel = new Label { Text = "OCR-Sprache", AutoSize = true, Tag = "muted", Location = new Point(20, 20) };
         _lang.Location = new Point(130, 16);
         var themeLabel = new Label { Text = "Design", AutoSize = true, Tag = "muted", Location = new Point(360, 20) };

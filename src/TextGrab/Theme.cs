@@ -300,6 +300,16 @@ public sealed class CardPanel : Panel
         g.FillPath(fill, path);
         g.DrawPath(pen, path);
     }
+    public static Icon? LoadAppIcon(int size = 32)
+    {
+        try
+        {
+            using var s = typeof(Theme).Assembly.GetManifestResourceStream("TextGrab.app.ico");
+            if (s != null) return new Icon(s, size, size);
+        }
+        catch { }
+        return null;
+    }
 }
 
 /// <summary>Basisklasse für alle Fenster: wendet das aktuelle Design an und reagiert auf Wechsel.</summary>
@@ -308,6 +318,7 @@ public class ThemedForm : Form
     public ThemedForm()
     {
         Font = new Font("Segoe UI", 9.5f);
+        Icon = Theme.LoadAppIcon(32);
         Theme.Changed += OnThemeChanged;
     }
 
