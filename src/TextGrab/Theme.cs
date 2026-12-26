@@ -194,6 +194,17 @@ public static class Theme
         p.CloseFigure();
         return p;
     }
+
+    public static Icon? LoadAppIcon(int size = 32)
+    {
+        try
+        {
+            using var s = typeof(Theme).Assembly.GetManifestResourceStream("TextGrab.app.ico");
+            if (s != null) return new Icon(s, size, size);
+        }
+        catch { }
+        return null;
+    }
 }
 
 /// <summary>Abgerundeter Button mit Hover-/Klick-Zustand. Primary = Akzentfarbe mit Verlauf.</summary>
@@ -299,16 +310,6 @@ public sealed class CardPanel : Panel
         using var pen = new Pen(Theme.Border, 1f);
         g.FillPath(fill, path);
         g.DrawPath(pen, path);
-    }
-    public static Icon? LoadAppIcon(int size = 32)
-    {
-        try
-        {
-            using var s = typeof(Theme).Assembly.GetManifestResourceStream("TextGrab.app.ico");
-            if (s != null) return new Icon(s, size, size);
-        }
-        catch { }
-        return null;
     }
 }
 
